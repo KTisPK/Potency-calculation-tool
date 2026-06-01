@@ -1,0 +1,16 @@
+{
+  "name": "剤形換算ツール",
+  "short_name": "剤形換算",
+  "description": "シロップ(mL)と散・DS(g)を力価ベースで相互換算",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f4f1ea",
+  "theme_color": "#2766a6",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

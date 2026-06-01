@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#2766a6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="剤形換算">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>剤形換算ツール｜シロップ ⇄ 散・DS</title>
+<style>
+  :root{
+    color-scheme:light;
+    --paper:#f4f1ea;
+    --paper-2:#ece7dc;
+    --ink:#1d3050;
+    --ink-soft:#41557a;
+    --line:#d8d1c2;
+    --accent:#2766a6;
+    --accent-soft:#e3edf6;
+    --field:#fbfaf6;
+    --shadow:0 1px 2px rgba(35,49,47,.05),0 8px 24px -12px rgba(35,49,47,.18);
+    --jp: "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","YuGothic","Noto Sans JP",Meiryo,sans-serif;
+    --num: ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    font-family:var(--jp);
+    color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 50% -10%, #fbf9f3 0%, rgba(251,249,243,0) 60%),
+      var(--paper);
+    line-height:1.6;
+    min-height:100vh;
+    padding:max(28px, calc(env(safe-area-inset-top) + 14px)) max(18px, env(safe-area-inset-right)) max(56px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  }
+  .wrap{max-width:560px;margin:0 auto;}
+
+  header{margin-bottom:26px;}
+  .eyebrow{
+    font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+    color:var(--accent);font-weight:700;margin-bottom:8px;
+  }
+  h1{
+    font-size:23px;font-weight:700;letter-spacing:.01em;line-height:1.35;
+    display:flex;align-items:baseline;gap:.4em;flex-wrap:wrap;
+  }
+  h1 .swap{color:var(--accent);font-weight:400;}
+  .lede{margin-top:10px;font-size:13.5px;color:var(--ink-soft);font-weight:500;}
+
+  .card{
+    background:var(--field);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px 18px 16px;
+    margin-top:16px;
+    box-shadow:var(--shadow);
+    position:relative;
+    overflow:hidden;
+    opacity:0;transform:translateY(10px);
+    animation:rise .5s cubic-bezier(.2,.7,.3,1) forwards;
+  }
+  .card::before{
+    content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+    background:var(--accent);opacity:.85;
+  }
+  .card:nth-child(1){animation-delay:.05s;}
+  .card:nth-child(2){animation-delay:.13s;}
+  .card:nth-child(3){animation-delay:.21s;}
+  @keyframes rise{to{opacity:1;transform:none;}}
+  @media (prefers-reduced-motion:reduce){
+    .card{animation:none;opacity:1;transform:none;}
+  }
+
+  .name{font-size:17px;font-weight:700;letter-spacing:.01em;}
+  .conc{
+    margin-top:3px;font-size:12.5px;color:var(--ink-soft);
+    display:flex;align-items:center;gap:.45em;flex-wrap:wrap;
+  }
+  .conc .arr{color:var(--accent);}
+
+  .row{
+    display:flex;align-items:stretch;gap:10px;margin-top:14px;
+  }
+  .fieldwrap{
+    flex:1 1 0;min-width:0;
+    background:var(--paper);
+    border:1.5px solid var(--line);
+    border-radius:12px;
+    padding:9px 12px 8px;
+    transition:border-color .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .fieldwrap:focus-within{
+    border-color:var(--accent);
+    background:#fff;
+    box-shadow:0 0 0 3px var(--accent-soft);
+  }
+  .fieldwrap label{
+    display:block;font-size:11px;letter-spacing:.05em;color:var(--ink-soft);
+    font-weight:600;margin-bottom:1px;
+  }
+  .inputline{display:flex;align-items:baseline;gap:6px;}
+  .inputline input{
+    flex:1 1 auto;width:100%;min-width:0;border:none;background:transparent;
+    font-family:var(--num);font-size:24px;font-weight:600;color:var(--ink);
+    letter-spacing:.01em;outline:none;font-variant-numeric:tabular-nums;
+    text-align:right;padding:0;
+  }
+  .inputline input::placeholder{color:#bdb6a6;font-weight:500;}
+  .inputline .unit{
+    font-family:var(--jp);font-size:13px;font-weight:700;color:var(--accent);
+    flex:0 0 auto;
+  }
+  .swapicon{
+    flex:0 0 auto;align-self:center;
+    color:var(--ink-soft);font-size:18px;font-family:var(--num);
+    user-select:none;padding-top:14px;
+  }
+  .coef{
+    margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);
+    font-family:var(--num);font-size:12px;color:var(--ink-soft);
+    letter-spacing:.01em;
+  }
+  .coef b{color:var(--ink);font-weight:600;}
+
+  footer{
+    margin-top:26px;font-size:11.5px;color:var(--ink-soft);line-height:1.7;
+    border-top:1px solid var(--line);padding-top:14px;
+  }
+  footer b{color:var(--ink);font-weight:600;}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">力価ベース換算</div>
+      <h1>剤形換算ツール<span class="swap">シロップ ⇄ 散・DS</span></h1>
+      <p class="lede">有効成分量が等価になるよう換算します。いずれかの欄に入力すると、もう一方が自動計算されます。</p>
+    </header>
+
+    <div id="cards"></div>
+
+    <footer>
+      <b>注意：</b>表示値は丸めていません（最低でも小数第1位まで、端数がある場合はそのまま表示）。実際の分包・調剤量は薬剤師の判断で確定してください。患者希望による剤形変更時の参考用です。
+    </footer>
+  </div>
+
+<script>
+  const drugs = [
+    { name:"ペリアクチン",        syrup:"シロップ 0.04%", powder:"散 1%",    mlToG:0.04, gToMl:25 },
+    { name:"カルボシステイン",    syrup:"シロップ 5%（小児用）", powder:"DS 50%", mlToG:0.1,  gToMl:10 },
+    { name:"プロカテロール塩酸塩", syrup:"シロップ 5μg/mL", powder:"DS 0.01%", mlToG:0.05, gToMl:20 },
+  ];
+
+  // 丸めずに表示。浮動小数の誤差だけ除去し、最低でも小数第1位まで。
+  function fmt(x){
+    let r = Math.round(x * 1e8) / 1e8;   // 二進浮動小数の微小誤差を除去
+    let s = String(r);
+    if (s.indexOf(".") === -1) s += ".0";
+    return s;
+  }
+
+  function buildCard(d){
+    const card = document.createElement("div");
+    card.className = "card";
+    card.innerHTML = `
+      <div class="name">${d.name}</div>
+      <div class="conc">${d.syrup}<span class="arr">⇄</span>${d.powder}</div>
+      <div class="row">
+        <div class="fieldwrap">
+          <label>シロップ</label>
+          <div class="inputline">
+            <input type="text" inputmode="decimal" placeholder="0" data-side="ml" aria-label="${d.name} シロップ mL">
+            <span class="unit">mL</span>
+          </div>
+        </div>
+        <div class="swapicon">⇄</div>
+        <div class="fieldwrap">
+          <label>散・DS</label>
+          <div class="inputline">
+            <input type="text" inputmode="decimal" placeholder="0" data-side="g" aria-label="${d.name} 散・DS g">
+            <span class="unit">g</span>
+          </div>
+        </div>
+      </div>
+      <div class="coef">1&nbsp;mL ＝ <b>${d.mlToG}&nbsp;g</b>　／　1&nbsp;g ＝ <b>${d.gToMl}&nbsp;mL</b></div>
+    `;
+
+    const mlInput = card.querySelector('input[data-side="ml"]');
+    const gInput  = card.querySelector('input[data-side="g"]');
+
+    mlInput.addEventListener("input", () => {
+      const v = parseFloat(mlInput.value);
+      gInput.value = isNaN(v) ? "" : fmt(v * d.mlToG);
+    });
+    gInput.addEventListener("input", () => {
+      const v = parseFloat(gInput.value);
+      mlInput.value = isNaN(v) ? "" : fmt(v * d.gToMl);
+    });
+
+    return card;
+  }
+
+  const container = document.getElementById("cards");
+  drugs.forEach(d => container.appendChild(buildCard(d)));
+</script>
+</body>
+</html>
